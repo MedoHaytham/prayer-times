@@ -1,6 +1,6 @@
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import CircleProgress from './../components/circleProgress';
 
@@ -10,39 +10,63 @@ const ZkerPage = () => {
   const [index, setIndex] = useState(0);
   const [counter, setCounter] = useState(0);
   const [disabled, setDisabled] = useState(false);
-  const [percentage, setPercentage] = useState(0);
-
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    // نرجّع كل الحالة للصفر لما الفئة تتغير
+    setAzkar([]);
+    setIndex(0);
+    setCounter(0);
+    setDisabled(false);
+
     async function fetchAzkar() {
       try {
-        let response = await axios.get('https://raw.githubusercontent.com/wdalgrb/azkar-api/refs/heads/main/website/azkar.json');
-        setAzkar(response.data[category]);
-        setIndex(0);
+        // الملف موجود محليًا في public/jsons، فمفيش داعي نعتمد على GitHub
+        let response = await axios.get(`${process.env.PUBLIC_URL}/jsons/azkar.json`, { signal: controller.signal });
+        const list = response.data[category];
+        if (!Array.isArray(list)) {
+          toast.error('القسم المطلوب غير موجود', { toastId: 'zker-missing' });
+          return;
+        }
+        setAzkar(list);
       } catch (error) {
-        toast.error('Error on fetchAzkar: ' + error);
+        if (axios.isCancel(error)) return;
+        toast.error('Error on fetchAzkar: ' + error.message, { toastId: 'zker-error' });
       }
     }
 
     fetchAzkar();
+
+    return () => controller.abort();
   }, [category]);
 
+  const current = azkar[index];
+  const target = Math.max(1, parseInt(current?.count, 10) || 1);
+  const percentage = current ? Math.min(100, (counter / target) * 100) : 0;
+
   function counterHandler() {
-    if (disabled) return;
+    if (disabled || !current) return;
 
     const newCounter = counter + 1;
-    setCounter(newCounter);
-    setPercentage((newCounter / +azkar[index].count) * 100);
-    if(+azkar[index].count === newCounter) {
-      if(index !== azkar.length - 1) {
+
+    if (newCounter >= target) {
+      if (index !== azkar.length - 1) {
         setIndex((prev) => prev + 1);
         setCounter(0);
-        setPercentage(0); 
-      }
-      else {
+      } else {
+        setCounter(newCounter);
         setDisabled(true);
       }
+    } else {
+      setCounter(newCounter);
     }
+  }
+
+  function restart() {
+    setIndex(0);
+    setCounter(0);
+    setDisabled(false);
   }
 
   return (
@@ -50,14 +74,21 @@ const ZkerPage = () => {
       <div className='container zker-container'>
         <div className='top-sec'>
           <span className="category">{category}</span>
-          <span>{azkar.length} / {index + 1}</span>
+          <span>{index + 1} / {azkar.length}</span>
         </div>
-        {azkar.length > 0 ? <h2 className='zker-text'>{azkar[index].content}</h2>: ""}
+        {current ? <h2 className='zker-text'>{current.content}</h2> : ""}
         <div className="progress-circle">
           <button className="counter" disabled={disabled} onClick={counterHandler}>{counter}</button>
           <CircleProgress percentage={percentage} circleWidth={55.6} />
         </div>
-        {azkar.length > 0 ? <span className=''>عدد مرات الذكر: {azkar[index].count}</span> : ''}
+        {current ? <span className=''>عدد مرات الذكر: {current.count}</span> : ''}
+        {disabled && (
+          <div className='text-center'>
+            <p className='mb-2'>تقبل الله طاعتكم 🤍</p>
+            <button className='btn btn-light me-2' onClick={restart}>إعادة</button>
+            <Link className='btn btn-outline-light' to='/azkar'>الأذكار</Link>
+          </div>
+        )}
       </div>
     </section>
   );

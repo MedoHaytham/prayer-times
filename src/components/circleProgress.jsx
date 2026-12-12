@@ -7,7 +7,7 @@ const CircleProgress = ({percentage, circleWidth}) => {
   const dashOffset = dashArray - (dashArray * percentage) / 100;
 
   return ( 
-    <svg width={circleWidth} hanging={circleWidth} viewBox={'0 0 260 260'}>
+    <svg width={circleWidth} height={circleWidth} viewBox={'0 0 260 260'}>
       <circle cx='130' cy='130' strokeWidth='20px' r={radius} className='circle-background'/>
       <circle cx='130' cy='130' strokeWidth='20px' r={radius} className='circle-progress' style={{
         strokeDasharray: dashArray,
