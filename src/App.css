@@ -684,3 +684,35 @@ p {
   border: 1px solid var(--main-border-color);
   padding: 10px;
 }
+/* quran follow-along start */
+.ayat-container .word {
+  transition: color 0.25s ease;
+}
+
+/* الكلام شفاف شوية لحد ما القارئ يعدّي عليه */
+.ayat-container .word.next {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.ayat-container .word.read {
+  color: #fff;
+}
+
+/* الكلمة اللي بتتقرا دلوقتي بتتملي من اليمين للشمال */
+.ayat-container .word.current {
+  background-image: linear-gradient(to left, #fff var(--p, 0%), rgba(255, 255, 255, 0.35) var(--p, 0%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  transition: none;
+}
+
+.ayat-container .aya-num {
+  transition: opacity 0.25s ease;
+}
+
+.ayat-container .aya-num.dim {
+  opacity: 0.35;
+}
+/* quran follow-along end */

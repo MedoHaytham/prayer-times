@@ -1,57 +1,96 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const AudioBar = (props) => {
+const AudioBar = ({ audio, onTime, onPlayingChange }) => {
 
     const [progress, setProgress] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const audioRef = useRef(null);
+    const rafRef = useRef(null);
+
+    // نفس الـ callbacks دايمًا من غير ما نعيد تشغيل الـ loop
+    const onTimeRef = useRef(onTime);
+    const onPlayingRef = useRef(onPlayingChange);
+    onTimeRef.current = onTime;
+    onPlayingRef.current = onPlayingChange;
+
+    const emitTime = () => {
+      const a = audioRef.current;
+      if (!a) return;
+      if (a.duration) setProgress((a.currentTime / a.duration) * 100);
+      if (onTimeRef.current) onTimeRef.current(a.currentTime * 1000);
+    };
+
+    const stopLoop = () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+
+    // loop بيقرا وقت الصوت كل فريم عشان تمليس الكلمات يبقى ناعم
+    const startLoop = () => {
+      stopLoop();
+      const loop = () => {
+        emitTime();
+        rafRef.current = requestAnimationFrame(loop);
+      };
+      rafRef.current = requestAnimationFrame(loop);
+    };
 
     // لما السورة تتغير نرجّع الشريط للصفر
     useEffect(() => {
       setProgress(0);
       setIsPlaying(false);
-    }, [props.audio]);
+      stopLoop();
+      if (onPlayingRef.current) onPlayingRef.current(false);
+    }, [audio]);
 
-    const handleTimeUpdate = () => {
-      const audio = audioRef.current;
-      if (audio && audio.duration) {
-        setProgress((audio.currentTime / audio.duration) * 100);
-      }
-    };
+    useEffect(() => stopLoop, []);
 
     const handleSeek = (e) => {
-      const audio = audioRef.current;
-      if (!audio || !audio.duration) return;
+      const a = audioRef.current;
+      if (!a || !a.duration) return;
 
       const rect = e.currentTarget.getBoundingClientRect();
       // الشريط بيتملي من الشمال (justify-content: flex-end مع RTL)
       const offsetX = e.clientX - rect.left;
       const clickedPercent = Math.max(0, Math.min(1, offsetX / rect.width));
 
-      audio.currentTime = clickedPercent * audio.duration;
+      a.currentTime = clickedPercent * a.duration;
+      emitTime();
     };
 
     const togglePlay = () => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      if (audio.paused) {
-        audio.play().catch(() => setIsPlaying(false));
+      const a = audioRef.current;
+      if (!a) return;
+      if (a.paused) {
+        a.play().catch(() => setIsPlaying(false));
       } else {
-        audio.pause();
+        a.pause();
       }
+    };
+
+    const handlePlay = () => {
+      setIsPlaying(true);
+      startLoop();
+      if (onPlayingRef.current) onPlayingRef.current(true);
+    };
+
+    const handlePause = () => {
+      setIsPlaying(false);
+      stopLoop();
+      emitTime();
     };
 
   return (
     <div className='container aduoi-cont'>
-        {props.audio && (
+        {audio && (
           <>
             <audio
               ref={audioRef}
-              src={props.audio}
-              onTimeUpdate={handleTimeUpdate}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onEnded={() => setIsPlaying(false)}
+              src={audio}
+              onPlay={handlePlay}
+              onPause={handlePause}
+              onEnded={() => { setIsPlaying(false); stopLoop(); emitTime(); }}
+              onSeeked={emitTime}
             />
             <div className="progress-container" onClick={handleSeek}>
               <div className="progress-fill" style={{ width: `${progress}%` }}/>
