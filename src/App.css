@@ -685,11 +685,7 @@ p {
   padding: 10px;
 }
 /* quran follow-along start */
-.ayat-container .word {
-  transition: color 0.25s ease;
-}
-
-/* الكلام شفاف شوية لحد ما القارئ يعدّي عليه */
+/* مفيش transition على اللون: الانتقال من transparent كان بيخلي الكلمة تختفي لحظة */
 .ayat-container .word.next {
   color: rgba(255, 255, 255, 0.35);
 }
@@ -700,16 +696,11 @@ p {
 
 /* الكلمة اللي بتتقرا دلوقتي بتتملي من اليمين للشمال */
 .ayat-container .word.current {
+  color: rgba(255, 255, 255, 0.35);
   background-image: linear-gradient(to left, #fff var(--p, 0%), rgba(255, 255, 255, 0.35) var(--p, 0%));
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
   -webkit-text-fill-color: transparent;
-  transition: none;
-}
-
-.ayat-container .aya-num {
-  transition: opacity 0.25s ease;
 }
 
 .ayat-container .aya-num.dim {

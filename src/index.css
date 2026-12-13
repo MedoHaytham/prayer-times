@@ -11,9 +11,28 @@ html {
 }
 
 body {
-  background-image: url('./assets/bg.gif');
+  min-height: 100vh;
+  background-color: #1a1410;
+}
+
+/* الخلفية في طبقة ثابتة مستقلة بدل background-attachment: fixed
+   (اللي بتتعطل على الموبايل وبتخلي الخلفية تختفي وترجع) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url('./assets/bg.jpg');
   background-size: cover;
-  height: 100vh;
-  background-position: 0%;
-  background-attachment: fixed;
+  background-position: 0% 50%;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+  pointer-events: none;
+}
+
+/* الـ GIF حجمه 23MB: بنستخدمه على الشاشات الكبيرة بس، والموبايل ياخد الصورة الثابتة */
+@media (min-width: 992px) and (hover: hover) {
+  body::before {
+    background-image: url('./assets/bg.gif');
+  }
 }
