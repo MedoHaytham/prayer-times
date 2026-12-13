@@ -1,8 +1,9 @@
 {
   "files": {
-    "main.css": "/prayer-times/static/css/main.936373cb.css",
+    "main.css": "/prayer-times/static/css/main.e634755c.css",
     "main.js": "/prayer-times/static/js/main.ca050ef4.js",
     "static/media/bg.gif": "/prayer-times/static/media/bg.27c9f028d1d99a2cdb46.gif",
+    "static/media/bg.jpg": "/prayer-times/static/media/bg.3a97572e19a67d389b4a.jpg",
     "static/media/compass-2.png": "/prayer-times/static/media/compass-2.0125c94b83273009766c.png",
     "static/media/fa-solid-900.woff2": "/prayer-times/static/media/fa-solid-900.8ae0d37556ff1e685de2.woff2",
     "static/media/fa-brands-400.woff2": "/prayer-times/static/media/fa-brands-400.1c5c7716b05754cb4eab.woff2",
@@ -11,11 +12,11 @@
     "static/media/fa-regular-400.woff2": "/prayer-times/static/media/fa-regular-400.6f05ca9ab7b5345dbc07.woff2",
     "static/media/fa-v4compatibility.woff2": "/prayer-times/static/media/fa-v4compatibility.e4340c52a50e727c6afa.woff2",
     "index.html": "/prayer-times/index.html",
-    "main.936373cb.css.map": "/prayer-times/static/css/main.936373cb.css.map",
+    "main.e634755c.css.map": "/prayer-times/static/css/main.e634755c.css.map",
     "main.ca050ef4.js.map": "/prayer-times/static/js/main.ca050ef4.js.map"
   },
   "entrypoints": [
-    "static/css/main.936373cb.css",
+    "static/css/main.e634755c.css",
     "static/js/main.ca050ef4.js"
   ]
 }
